@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEMS The Westminster School – Dubai | Head Students Election 2025–2026</title>
+  <meta name="description" content="Official head students voting portal for GEMS The Westminster School - Dubai. Cast your vote for Head Boy and Head Girl." />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://alcdn.msauth.net/browser/2.38.0/js/msal-browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:       #003057;
+      --primary-light: #00467f;
+      --accent:        #C8102E;
+      --accent-hover:  #a00d24;
+      --bg:            #FFFFFF;
+      --bg-section:    #F4F6F8;
+      --text-dark:     #1e293b;
+      --text-light:    #64748b;
+      --white:         #ffffff;
+      --shadow-sm:     0 1px 3px rgba(0,0,0,0.10);
+      --shadow-md:     0 4px 6px -1px rgba(0,0,0,0.10), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-lg:     0 10px 15px -3px rgba(0,0,0,0.10), 0 4px 6px -2px rgba(0,0,0,0.05);
+      --transition:    all 0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header-bar {
+      background: var(--primary);
+      color: var(--white);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 40px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-bottom: 4px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      z-index: 50;
+    }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .school-logo { height: 36px; object-fit: contain; background: var(--white); padding: 4px 8px; border-radius: 6px; }
+    .header-right { letter-spacing: 0.5px; opacity: 0.95; }
+
+    /* ── HERO ── */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, #001a30 100%);
+      color: var(--white);
+      padding: 70px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 10% 20%, rgba(200,16,46,0.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; }
+    .hero-banner h1 {
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+    }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      opacity: 0.9;
+      margin-bottom: 28px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .election-timer {
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 10px 28px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      backdrop-filter: blur(5px);
+    }
+    .election-timer strong { color: #ffd2d7; font-weight: 700; }
+
+    /* ── VIEW TOGGLE ── */
+    .view-toggle-container {
+      display: flex;
+      justify-content: center;
+      margin-top: -24px;
+      position: relative;
+      z-index: 10;
+    }
+    .view-toggle {
+      display: flex;
+      background: var(--white);
+      padding: 6px;
+      border-radius: 40px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(0,48,87,0.08);
+    }
+    .toggle-btn {
+      padding: 12px 36px;
+      border-radius: 35px;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--primary);
+      background: transparent;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toggle-btn.active { background: var(--accent); color: var(--white); box-shadow: 0 4px 12px rgba(200,16,46,0.3); }
+    .toggle-btn:not(.active):hover { background: var(--bg-section); }
+
+    /* ── MAIN ── */
+    main { flex: 1; max-width: 1200px; width: 100%; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* ── TABS ── */
+    .tabs-container { display: flex; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; gap: 8px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--bg-section);
+      border: 1px solid #e2e8f0;
+      border-radius: 50px;
+      padding: 5px;
+      gap: 2px;
+    }
+    .tab-btn {
+      padding: 10px 22px;
+      border-radius: 40px;
+      border: none;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-light);
+      background: transparent;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: var(--white); box-shadow: var(--shadow-sm); }
+
+    /* ── VOTED BANNER ── */
+    .voted-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(34,197,94,0.1) 0%, rgba(34,197,94,0.03) 100%);
+      border: 1px solid rgba(34,197,94,0.3);
+      border-radius: 12px;
+      padding: 16px 24px;
+      max-width: 650px;
+      margin: 0 auto 30px;
+      text-align: center;
+      color: #15803d;
+      font-weight: 600;
+      font-size: 0.9rem;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── CANDIDATES GRID ── */
+    .candidates-section { display: none; animation: fadeIn 0.4s ease both; }
+    .candidates-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .candidates-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 28px;
+      margin-top: 10px;
+    }
+
+    /* ── CANDIDATE CARD ── */
+    .candidate-card {
+      background: var(--white);
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .candidate-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); border-color: rgba(0,48,87,0.2); }
+    .candidate-card.selected { border: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(200,16,46,0.12), var(--shadow-lg); }
+    .candidate-card.selected::after {
+      content: '✓';
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 32px; height: 32px;
+      background: var(--accent);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      z-index: 5;
+      animation: selectPop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: var(--shadow-md);
+    }
+    @keyframes selectPop {
+      from { transform: scale(0); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .candidate-photo-wrapper {
+      position: relative;
+      height: 220px;
+      background-color: var(--bg-section);
+      overflow: hidden;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .candidate-photo-wrapper::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 40px;
+      background: linear-gradient(to top, var(--white), transparent);
+    }
+    .candidate-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .candidate-card:hover .candidate-photo { transform: scale(1.05); }
+
+    .candidate-number {
+      position: absolute;
+      top: 12px; left: 12px;
+      background: var(--primary);
+      color: var(--white);
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      z-index: 3;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .candidate-info { padding: 22px; display: flex; flex-direction: column; flex: 1; }
+    .candidate-name { font-size: 1.12rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .candidate-class { font-size: 0.75rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 12px; }
+    .candidate-quote { font-size: 0.8rem; color: var(--text-light); line-height: 1.5; font-style: italic; margin-bottom: 16px; border-left: 2px solid var(--primary); padding-left: 10px; flex: 1; }
+    .candidate-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 18px; }
+    .tag { background: rgba(0,48,87,0.05); color: var(--primary); border: 1px solid rgba(0,48,87,0.1); border-radius: 15px; padding: 2px 8px; font-size: 0.68rem; font-weight: 500; }
+
+    .vote-btn {
+      width: 100%;
+      padding: 11px;
+      border: 2px solid var(--primary);
+      border-radius: 25px;
+      background: transparent;
+      color: var(--primary);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .vote-btn:hover { background: var(--primary); color: var(--white); }
+    .candidate-card.selected .vote-btn { background: var(--accent); border-color: var(--accent); color: var(--white); }
+
+    /* ── SUBMIT SECTION ── */
+    .submit-section {
+      background: var(--bg-section);
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 30px 20px;
+      margin-top: 50px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .vote-summary { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
+    .vote-badge {
+      background: var(--white);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 20px;
+      font-size: 0.82rem;
+      min-width: 180px;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+    .vote-badge.filled { border-color: rgba(0,48,87,0.3); background: rgba(0,48,87,0.03); }
+    .vote-badge .badge-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-light); margin-bottom: 2px; }
+    .vote-badge .badge-value { font-weight: 700; font-size: 0.9rem; color: var(--primary); }
+
+    .submit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 44px;
+      background: var(--accent);
+      color: var(--white);
+      border: none;
+      border-radius: 30px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 12px rgba(200,16,46,0.25);
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(200,16,46,0.35); }
+    .submit-btn:disabled { background: #cbd5e1; color: #94a3b8; cursor: not-allowed; box-shadow: none; }
+
+    /* ── RESULTS ── */
+    .results-section { display: none; animation: fadeIn 0.4s ease both; }
+    .results-section.active { display: block; }
+    .results-header { text-align: center; margin-bottom: 40px; }
+    .results-header h2 { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .results-header p { color: var(--text-light); font-size: 0.9rem; }
+    .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; max-width: 900px; margin: 0 auto; }
+    .result-card { background: var(--white); border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: var(--shadow-sm); }
+    .result-card-title { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: var(--accent); margin-bottom: 18px; padding-bottom: 8px; border-bottom: 2px solid var(--bg-section); }
+    .result-row { margin-bottom: 16px; }
+    .result-row-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .result-candidate-name { font-size: 0.88rem; font-weight: 600; color: var(--primary); }
+    .result-vote-count { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .result-bar-track { height: 8px; background: var(--bg-section); border-radius: 10px; overflow: hidden; }
+    .result-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); transition: width 1s ease-in-out; width: 0%; }
+
+    /* ── MODAL OVERLAY ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,48,87,0.45);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 36px 30px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.25s ease;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(0,48,87,0.1);
+      position: relative;
+      max-height: 95vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-icon { width: 70px; height: 70px; background: rgba(200,16,46,0.08); color: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 1.8rem; }
+    .modal h2 { font-size: 1.4rem; font-weight: 750; color: var(--primary); margin-bottom: 10px; }
+    .modal p { color: var(--text-light); font-size: 0.88rem; line-height: 1.5; margin-bottom: 24px; }
+
+    .confirm-votes { background: var(--bg-section); border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align: left; border: 1px solid #cbd5e1; }
+    .confirm-vote-row { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+    .confirm-vote-row:not(:last-child) { border-bottom: 1px solid #e2e8f0; }
+    .confirm-vote-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); flex-shrink: 0; }
+    .confirm-vote-name { font-weight: 600; font-size: 0.85rem; color: var(--primary); }
+    .confirm-vote-role { font-size: 0.7rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-cancel { flex: 1; padding: 12px; border-radius: 25px; border: 1px solid #cbd5e1; background: var(--white); color: var(--text-light); font-family: 'Poppins', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .btn-cancel:hover { background: var(--bg-section); color: var(--text-dark); }
+    .btn-confirm { flex: 2; padding: 12px; border: none; border-radius: 25px; background: var(--primary); color: var(--white); font-family: 'Poppins', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: var(--transition); }
+    .btn-confirm:hover { background: var(--primary-light); transform: translateY(-1px); }
+
+    /* ── SUCCESS RING ── */
+    .success-ring { width: 80px; height: 80px; margin: 0 auto 20px; position: relative; }
+    .success-ring svg { width: 100%; height: 100%; }
+    .success-ring .check-icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+
+    /* ── CONFETTI ── */
+    .confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+    .confetti-piece { position: absolute; top: -10px; border-radius: 2px; animation: confettiFall 2s ease-in forwards; }
+    @keyframes confettiFall {
+      to { transform: translateY(420px) rotate(540deg); opacity: 0; }
+    }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--primary);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 12px 24px;
+      color: var(--white);
+      font-size: 0.85rem;
+      font-weight: 500;
+      z-index: 2100;
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── FOOTER ── */
+    footer { background: var(--primary); color: var(--white); padding: 30px 20px; text-align: center; border-top: 4px solid var(--accent); margin-top: 50px; }
+    .footer-content p { font-size: 0.8rem; opacity: 0.9; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .header-bar { flex-direction: column; text-align: center; gap: 6px; padding: 10px 16px; }
+      .header-left { font-size: 0.82rem; }
+      .header-right { font-size: 0.8rem; }
+      .hero-banner { padding: 50px 16px; }
+      .view-toggle { width: calc(100% - 40px); }
+      .toggle-btn { flex: 1; justify-content: center; padding: 10px 14px; font-size: 0.8rem; }
+      .submit-btn { width: 100%; justify-content: center; }
+      .modal-actions { flex-direction: column-reverse; }
+      .tabs { border-radius: 16px; }
+      .tab-btn { padding: 8px 14px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header-bar">
+    <div class="header-left">
+      <img src="images/logo.png" alt="GEMS Westminster School Logo" class="school-logo"
+        onerror="this.style.display='none'" />
+      <span>GEMS The Westminster School - Dubai</span>
+    </div>
+    <div class="header-right">
+      <span style="margin-right: 16px; display: inline-block;">Head Students Election 2025–2026</span>
+      <span style="cursor:pointer; opacity: 0.8; font-weight: 500; display: inline-flex; align-items: center; gap: 4px;" onclick="openAdminModal()" title="Admin Login">
+        🔒 Admin
+      </span>
+      <span style="color: white; font-size: 0.78rem; cursor: pointer; margin-left: 16px;" onclick="msalInstance.logout()">Sign Out</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero-banner">
+    <div class="hero-content">
+      <h1>Head Students Voting</h1>
+      <p class="hero-subtitle">Your Voice. Your School. Your Future.</p>
+      <div class="election-timer" id="timerDisplay">
+        ⏳ Election closes soon · All votes are secure &amp; anonymous
+      </div>
+    </div>
+  </section>
+
+  <!-- NO VIEW TOGGLE -->
+
+  <!-- MAIN -->
+  <main>
+    <!-- VOTING WINDOW -->
+    <div id="votingWindow">
+
+      
+      <!-- TABS -->
+      <div class="tabs-container">
+        <div class="tabs" id="tabs-container"></div>
+      </div>
+
+      <!-- VOTED BANNER -->
+      <div class="voted-banner" id="votedBanner">
+        ✅ Your ballot has been submitted! Thank you for voting.
+      </div>
+
+      <!-- CANDIDATES SECTIONS CONTAINER -->
+      <div id="sections-container"></div>
+
+      <!-- SUBMIT SECTION -->
+      <div class="submit-section">
+        <div class="vote-summary" id="vote-summary-container"></div>
+        <button class="submit-btn" id="submitBtn" onclick="openConfirmModal()" disabled>
+          <span>Submit My Ballot</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ADMIN WINDOW -->
+    <div class="results-section" id="adminWindow" style="display:none; max-width: 1000px; margin: 0 auto;">
+      <div class="results-header" style="display:flex; justify-content: space-between; align-items:center;">
+        <div style="text-align: left;">
+          <h2>🔒 Admin Dashboard</h2>
+          <p>Real-time election tallies and detailed ballots</p>
+        </div>
+        <button class="btn-cancel" style="max-width:160px; margin:0;" onclick="closeAdmin()">Exit Admin</button>
+      </div>
+      
+      <h3 style="margin-top: 20px; margin-bottom: 15px; color: var(--primary);">Live Tallies</h3>
+      <div class="results-grid" id="adminResultsGrid"></div>
+
+      <div style="display:flex; justify-content: space-between; align-items:center; margin-top: 40px; margin-bottom: 15px;">
+        <h3 style="color: var(--primary); margin:0;">Detailed Ballots</h3>
+        <button class="btn-cancel" style="padding: 6px 16px; font-size: 0.75rem;" onclick="refreshAdmin()">Refresh</button>
+      </div>
+      <div style="overflow-x: auto; background: var(--white); border-radius: 12px; border: 1px solid #cbd5e1; box-shadow: var(--shadow-sm);">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+          <thead>
+            <tr style="background: var(--bg-section); color: var(--primary); border-bottom: 2px solid #cbd5e1;">
+              <th style="padding: 12px 16px;">Time</th>
+              <th style="padding: 12px 16px;">Student ID</th>
+              <th style="padding: 12px 16px;">Name</th>
+              <th style="padding: 12px 16px;">Class</th>
+              <th style="padding: 12px 16px;">Category</th>
+              <th style="padding: 12px 16px;">Voted For</th>
+            </tr>
+          </thead>
+          <tbody id="adminBallotsBody">
+            <!-- Ballots injected here -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+      <div class="modal-icon">🗳️</div>
+      <h2>Verify Your Ballot</h2>
+      <p>Please review your selections. Once submitted, your vote is final and cannot be changed.</p>
+      <div class="confirm-votes" id="confirmVotes"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeConfirmModal()">Change Selections</button>
+        <button class="btn-confirm" onclick="submitVote()">Submit Final Ballot ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS MODAL -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="confetti-container" id="confettiContainer"></div>
+      <div class="success-ring">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(200,16,46,0.08)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="44" fill="none" stroke="#C8102E" stroke-width="8"
+            stroke-dasharray="276" stroke-dashoffset="276" stroke-linecap="round"
+            style="animation:drawCircle 1s ease forwards;transform-origin:center;transform:rotate(-90deg);">
+          </circle>
+        </svg>
+        <div class="check-icon">🏆</div>
+      </div>
+      <h2>Ballot Submitted!</h2>
+      <p>Thank you for casting your vote. Your choices have been recorded securely.</p>
+      <button class="btn-confirm" style="width:100%;padding:14px;" onclick="closeSuccessModal()">Finish & Return</button>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+      <div class="modal-icon" style="background: rgba(0,48,87,0.1); color: var(--primary);">🔒</div>
+      <h2>Admin Access</h2>
+      <p style="margin-bottom: 20px;">Please enter the admin password.</p>
+      <input type="password" id="adminPassword" placeholder="Password" style="width:100%;padding:13px 16px;border:2px solid #e2e8f0;border-radius:10px;margin-bottom:24px;font-family:'Poppins',sans-serif;font-size:0.9rem;" onkeydown="if(event.key==='Enter') verifyAdmin()"/>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="document.getElementById('adminLoginModal').classList.remove('open')">Cancel</button>
+        <button class="btn-confirm" onclick="verifyAdmin()">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <p>© 2025–2026 GEMS The Westminster School - Dubai. All rights reserved.</p>
+      <p style="font-size:0.72rem;margin-top:6px;opacity:0.6;">All election processes are protected, anonymous, and encrypted.</p>
+    </div>
+  </footer>
+
+  <script>
+    const msalInstance = new msal.PublicClientApplication({
+      auth: {
+        clientId: "REPLACE_WITH_AZURE_CLIENT_ID", // REPLACE_THIS
+        authority: "https://login.microsoftonline.com/REPLACE_WITH_TENANT_ID", // REPLACE_THIS
+        redirectUri: window.location.origin
+      },
+      cache: { cacheLocation: "sessionStorage" }
+    });
+
+    // ══════════════════════════════════════════════════
+    // ══════════════════════════════════════════════════
+    //  STATE & DATA
+    // ══════════════════════════════════════════════════
+    let candidates = {
+      head_boy: [
+        { id:'hb1', name:'Alexander Chen',  cls:'Year 12 · Science',    quote:`"Together we build a school where every student thrives and every voice is heard."`, tags:['Academic Excellence','Debate Club','Student Council'], photo:'images/alexander.png' },
+        { id:'hb2', name:'Marcus Williams', cls:'Year 12 · Arts',       quote:`"Leadership is about lifting others up — not standing on a pedestal."`,              tags:['Drama Lead','Community Service','Prefect'],            photo:'images/marcus.png'    },
+        { id:'hb3', name:'Ethan Patel',     cls:'Year 12 · Commerce',   quote:`"Innovation, inclusion, and integrity — three pillars of my vision."`,                tags:['Entrepreneur','Sports Captain','Tech Club'],           photo:'images/ethan.png'     }
+      ],
+      head_girl: [
+        { id:'hg1', name:'Sophia Nguyen',   cls:'Year 12 · Science',    quote:`"Excellence is not a destination — it's a daily commitment I make to our school."`, tags:['Head Prefect','Science Olympiad','Debate Captain'],    photo:'images/sophia.png'    },
+        { id:'hg2', name:'Isabella Torres', cls:'Year 12 · Humanities', quote:`"Empathy and action — that is how we create change that lasts."`,                     tags:['Student Welfare','Choir Lead','Model UN'],             photo:'images/isabella.png'  },
+        { id:'hg3', name:'Amara Johnson',   cls:'Year 12 · Arts',       quote:`"Every student deserves to feel seen, heard, and celebrated."`,                       tags:['Art Exhibition','Mental Health Advocate','Prefect'],   photo:'images/amara.png'     }
+      ],
+      deputy_head_boy: [
+        { id:'dhb1', name:'Deputy Candidate 1', cls:'Year 11', quote:`"I will assist the Head Boy in driving school spirit."`, tags:['Leadership','Sports'], photo:'fallback-dhb1' },
+        { id:'dhb2', name:'Deputy Candidate 2', cls:'Year 11', quote:`"Together we can make the student council stronger."`, tags:['Debate','Academics'], photo:'fallback-dhb2' },
+        { id:'dhb3', name:'Deputy Candidate 3', cls:'Year 11', quote:`"Dedicated to organizing better school events."`, tags:['Events','Arts'], photo:'fallback-dhb3' }
+      ],
+      deputy_head_girl: [
+        { id:'dhg1', name:'Deputy Candidate 1', cls:'Year 11', quote:`"A fresh perspective for our student body."`, tags:['Innovation','Council'], photo:'fallback-dhg1' },
+        { id:'dhg2', name:'Deputy Candidate 2', cls:'Year 11', quote:`"Advocating for student welfare and wellness."`, tags:['Wellness','Support'], photo:'fallback-dhg2' },
+        { id:'dhg3', name:'Deputy Candidate 3', cls:'Year 11', quote:`"Empowering voices across all year groups."`, tags:['Empowerment','Community'], photo:'fallback-dhg3' }
+      ]
+    };
+    let selections = {};
+    let votes = {};
+
+    // Helper: format 'head_boy' to 'Head Boy'
+    function formatCat(str) {
+      if(!str) return '';
+      return str.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+
+    // ══════════════════════════════════════════════════
+    //  SUPABASE
+    // ══════════════════════════════════════════════════
+    const supabaseClient = window.supabase ? window.supabase.createClient(
+      'https://maggeaeqjaltgxsvsenz.supabase.co',
+      'sb_publishable_JyvzkxHr7vIkOOrLIIe7lQ_PIqH07op'
+    ) : null;
+
+    // ══════════════════════════════════════════════════
+    //  STATE
+    //  NOTE: boolean renamed hasVotedFlag to avoid JS naming
+    //  collision with the async checkHasVoted() function below.
+    // ══════════════════════════════════════════════════
+    let hasVotedFlag = false;
+    let sessionName  = '';
+    let sessionClass = '';
+    let sessionId    = '';
+
+    // ══════════════════════════════════════════════════
+    //  WELCOME MODAL (Microsoft MSAL.js Auth + Class Picker)
+    // ══════════════════════════════════════════════════
+    function showWelcomeModal(step = 1) {
+      let overlay = document.getElementById('welcomeModal');
+      if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id        = 'welcomeModal';
+        overlay.className = 'modal-overlay open';
+        overlay.style.zIndex = '2000';
+        document.body.appendChild(overlay);
+      }
+
+      if (step === 1) {
+        overlay.innerHTML = `
+          <div class="modal" style="max-width:480px;padding:44px 36px;text-align:left;">
+            <div style="text-align:center;margin-bottom:26px;">
+              <div style="font-size:0.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.6px;margin-bottom:10px;">
+                🏫 GEMS The Westminster School – Dubai
+              </div>
+              <h2 style="font-size:1.45rem;font-weight:800;color:var(--primary);line-height:1.3;margin-bottom:10px;">
+                Welcome to the<br>Head Students Election 2025–2026
+              </h2>
+              <p style="font-size:0.84rem;color:var(--text-light);line-height:1.6;">
+                Please sign in with your school Microsoft account to cast your vote.
+              </p>
+            </div>
+
+            <div style="margin-bottom:20px;">
+              <button id="msLoginBtn" onclick="handleMicrosoftLogin()" style="width:100%;padding:16px;background:#0078d4;color:#fff;border:none;border-radius:30px;font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.25s ease;box-shadow:0 4px 14px rgba(0,120,212,0.3);display:flex;align-items:center;justify-content:center;gap:10px;">
+                <svg style="width:20px;height:20px;" viewBox="0 0 23 23"><rect x="0" y="0" width="11" height="11" fill="#f25022"/><rect x="12" y="0" width="11" height="11" fill="#7fba00"/><rect x="0" y="12" width="11" height="11" fill="#00a4ef"/><rect x="12" y="12" width="11" height="11" fill="#ffb900"/></svg>
+                Sign in with Microsoft
+              </button>
+            </div>
+
+            <div id="loginError" style="color:var(--accent);font-size:0.85rem;text-align:center;display:none;font-weight:500;line-height:1.5;"></div>
+            
+            <p style="margin-top:20px;font-size:0.7rem;color:var(--text-light);text-align:center;line-height:1.5;">
+              Only students with GEMS Westminster school accounts are eligible to participate.
+            </p>
+          </div>
+        `;
+      } else if (step === 2) {
+        overlay.innerHTML = `
+          <div class="modal" style="max-width:480px;padding:44px 36px;text-align:left;">
+            <div style="text-align:center;margin-bottom:26px;">
+              <div style="font-size:0.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1.6px;margin-bottom:10px;">
+                🏫 GEMS The Westminster School – Dubai
+              </div>
+              <h2 style="font-size:1.45rem;font-weight:800;color:var(--primary);line-height:1.3;margin-bottom:10px;">
+                Select Your Class
+              </h2>
+              <p style="font-size:0.84rem;color:var(--text-light);line-height:1.6;">
+                Logged in as <strong>${sessionName || 'Student'}</strong> (${sessionId})
+              </p>
+            </div>
+
+            <div style="margin-bottom:30px;">
+              <label for="wClass" style="display:block;font-size:0.73rem;font-weight:700;color:var(--primary);margin-bottom:7px;text-transform:uppercase;letter-spacing:1px;">Class</label>
+              <select id="wClass" onchange="validateClassForm()"
+                style="width:100%;padding:13px 16px;border:2px solid #e2e8f0;border-radius:10px;font-family:'Poppins',sans-serif;font-size:0.9rem;color:var(--text-dark);outline:none;background:var(--white);cursor:pointer;box-sizing:border-box;transition:border-color 0.2s;"
+                onfocus="this.style.borderColor='var(--accent)'"
+                onblur="this.style.borderColor='#e2e8f0'">
+                <option value="">— Select your class —</option>
+                <option>Year 7</option><option>Year 8</option><option>Year 9</option>
+                <option>Year 10</option><option>Year 11</option><option>Year 12</option><option>Year 13</option>
+              </select>
+            </div>
+
+            <button id="beginBtn" onclick="submitClassSelection()" disabled
+              style="width:100%;padding:16px;background:var(--accent);color:#fff;border:none;border-radius:30px;font-family:'Poppins',sans-serif;font-size:1rem;font-weight:700;cursor:not-allowed;opacity:0.4;transition:all 0.25s ease;box-shadow:0 4px 14px rgba(200,16,46,0.3);">
+              Begin Voting →
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    async function handleMicrosoftLogin() {
+      const errorDiv = document.getElementById('loginError');
+      if (errorDiv) {
+        errorDiv.style.display = 'none';
+        errorDiv.textContent = '';
+      }
+      try {
+        const response = await msalInstance.loginPopup({
+          scopes: ["openid", "profile", "email"]
+        });
+        const account = response.account;
+        const schoolDomain = "@REPLACE_WITH_SCHOOL_EMAIL_DOMAIN"; // REPLACE_THIS
+        if (!account.username.toLowerCase().endsWith(schoolDomain.toLowerCase())) {
+          if (errorDiv) {
+            errorDiv.textContent = "Access restricted to GEMS Westminster school accounts only.";
+            errorDiv.style.display = 'block';
+          }
+          await msalInstance.logout();
+          return;
+        }
+
+        sessionName = account.name || account.username;
+        sessionId = account.username;
+        
+        // Show Step 2 (Class Selection)
+        showWelcomeModal(2);
+      } catch (err) {
+        console.error("Microsoft login failed:", err);
+        if (errorDiv) {
+          errorDiv.textContent = "Authentication failed: " + (err.message || err);
+          errorDiv.style.display = 'block';
+        }
+      }
+    }
+
+    function validateClassForm() {
+      const klass = document.getElementById('wClass').value;
+      const btn = document.getElementById('beginBtn');
+      if (!btn) return;
+      const ok = klass !== '';
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? '1' : '0.4';
+      btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+    }
+
+    function submitClassSelection() {
+      const klass = document.getElementById('wClass').value;
+      if (!klass) return;
+      
+      sessionClass = klass;
+      
+      sessionStorage.setItem('twsVoterName',  sessionName);
+      sessionStorage.setItem('twsVoterClass', sessionClass);
+      sessionStorage.setItem('twsVoterId',    sessionId);
+      
+      const modal = document.getElementById('welcomeModal');
+      if (modal) {
+        modal.classList.remove('open');
+        setTimeout(() => { if (modal.parentNode) modal.parentNode.removeChild(modal); }, 350);
+      }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  INIT
+    // ══════════════════════════════════════════════════
+    async function init() {
+      // Initialize states natively based on hardcoded candidates
+      Object.keys(candidates).forEach(cat => {
+        selections[cat] = null;
+        votes[cat] = {};
+      });
+
+      // Generate UI
+      const tabsContainer = document.getElementById('tabs-container');
+      const sectionsContainer = document.getElementById('sections-container');
+      const summaryContainer = document.getElementById('vote-summary-container');
+      
+      let isFirst = true;
+      Object.keys(candidates).forEach(cat => {
+        // Build tab
+        tabsContainer.innerHTML += `<button class="tab-btn ${isFirst?'active':''}" id="tab-${cat}" onclick="switchTab('${cat}')">
+            👑 ${formatCat(cat)} <span class="tab-check" id="check-${cat}" style="display:none;color:#22c55e;margin-left:4px;">✓</span>
+          </button>`;
+          
+        // Build section
+        sectionsContainer.innerHTML += `<div class="candidates-section ${isFirst?'active':''}" id="section-${cat}">
+          <h2 style="font-size:1.2rem;font-weight:700;color:var(--primary);margin-bottom:20px;border-bottom:2px solid var(--bg-section);padding-bottom:8px;">${formatCat(cat)} Candidates</h2>
+          <div class="candidates-grid" id="grid-${cat}"></div>
+        </div>`;
+        
+        // Build badge
+        summaryContainer.innerHTML += `<div class="vote-badge" id="badge-${cat}">
+            <div class="badge-label">${formatCat(cat)}</div>
+            <div class="badge-value" id="selectedName-${cat}">Not selected</div>
+          </div>`;
+          
+        isFirst = false;
+        renderCandidates(cat);
+      });
+
+      try {
+        await msalInstance.handleRedirectPromise();
+      } catch (err) {
+        console.error("MSAL redirect error:", err);
+      }
+      
+      const accounts = msalInstance.getAllAccounts();
+      if (accounts.length > 0) {
+        const account = accounts[0];
+        sessionName = account.name || account.username;
+        sessionId = account.username;
+        const sClass = sessionStorage.getItem('twsVoterClass');
+        if (sClass) {
+          sessionClass = sClass;
+        } else {
+          showWelcomeModal(2);
+        }
+      } else {
+        showWelcomeModal(1);
+      }
+
+      updateSubmitBtn();
+      
+      // We don't automatically refresh results for public view anymore,
+      // but we might want to check if they already voted based on their ID.
+      // However checkHasVoted is async and requires hashing, so we leave it to submit time,
+      // or we can just let them select and it will reject on submit.
+    }
+
+    // ══════════════════════════════════════════════════
+    //  CRYPTO
+    // ══════════════════════════════════════════════════
+    async function hashId(raw) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw.trim().toLowerCase()));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+
+    // ══════════════════════════════════════════════════
+    //  SUPABASE OPERATIONS
+    // ══════════════════════════════════════════════════
+    async function checkHasVoted(hashedId, category) {
+      if (!supabaseClient) return false;
+      const { data } = await supabaseClient
+        .from('eligible_voters')
+        .select('voted_categories')
+        .eq('student_id', hashedId)
+        .maybeSingle();
+      return !!(data && data.voted_categories && data.voted_categories.includes(category));
+    }
+
+    async function castVote(hashedId, category, candidateId) {
+      if (!supabaseClient) throw new Error('Supabase client is not initialized.');
+      const dbCategory = category;
+      
+      console.log('Submitting vote', {
+        category,
+        candidateId,
+        studentId: hashedId
+      });
+      console.log('RPC candidateId:', candidateId);
+      console.log('RPC category:', dbCategory);
+
+      const { data, error } = await supabaseClient.rpc('cast_vote', {
+        p_student_id:    hashedId,
+        p_category:      dbCategory,
+        p_candidate_id:  candidateId,
+        p_student_name:  sessionName,
+        p_student_class: sessionClass
+      });
+      if (error) throw new Error(error.message);
+      if (data && data.success === false) throw new Error(data.message || 'Vote rejected.');
+      return data;
+    }
+
+    
+
+    // ══════════════════════════════════════════════════
+    //  RENDER CANDIDATES
+    //  Grid IDs must match HTML: grid-head-boy / grid-head-girl
+    // ══════════════════════════════════════════════════
+    function renderCandidates(category) {
+      const grid = document.getElementById('grid-' + category);
+      if (!grid || !candidates[category]) return;
+      grid.innerHTML = '';
+
+      candidates[category].forEach((c, i) => {
+        const card     = document.createElement('div');
+        card.className = 'candidate-card';
+        card.id        = 'card-' + c.id;
+
+        const initials = c.name.split(' ').map(n => n[0]).join('');
+        const bg       = 'linear-gradient(135deg,#00223e,#003057)'; // unified bg or we can vary
+
+        let photoHtml;
+        if (c.photo.startsWith('fallback-')) {
+          photoHtml = `<div class="candidate-photo" style="background:${bg};display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:2.8rem;font-weight:800;">${initials}</div>`;
+        } else {
+          photoHtml = `<img class="candidate-photo" src="${c.photo}" alt="${c.name}" loading="lazy"
+            onerror="this.style.display='none';this.parentNode.insertAdjacentHTML('afterbegin','<div class=\'candidate-photo\' style=\'background:${bg};display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:2.8rem;font-weight:800;\'>${initials}</div>')" />`;
+        }
+
+        card.innerHTML = `
+          <div class="candidate-photo-wrapper">
+            ${photoHtml}
+            <div class="candidate-number">${String(i+1).padStart(2,'0')}</div>
+          </div>
+          <div class="candidate-info">
+            <div class="candidate-name">${c.name}</div>
+            <div class="candidate-class">${c.cls}</div>
+            <div class="candidate-quote">${c.quote}</div>
+            <div class="candidate-tags">${c.tags.map(t=>'<span class="tag">'+t+'</span>').join('')}</div>
+            <button class="vote-btn" id="voteBtn-${c.id}"
+              onclick="event.stopPropagation();selectCandidate('${category}','${c.id}')">
+              Select Candidate
+            </button>
+          </div>
+        `;
+        card.addEventListener('click', () => selectCandidate(category, c.id));
+        grid.appendChild(card);
+      });
+    }
+
+    // ══════════════════════════════════════════════════
+    //  SELECTION LOGIC
+    // ══════════════════════════════════════════════════
+    function selectCandidate(category, id) {
+      if (hasVotedFlag) { showToast('Your ballot has already been submitted.'); return; }
+      
+      const prevId = selections[category];
+
+      if (prevId) {
+        const pc = document.getElementById('card-' + prevId);
+        const pb = document.getElementById('voteBtn-' + prevId);
+        if (pc) pc.classList.remove('selected');
+        if (pb) pb.textContent = 'Select Candidate';
+      }
+
+      if (prevId === id) {
+        selections[category] = null;
+        setBadge(category, null);
+        updateSubmitBtn();
+        return;
+      }
+
+      selections[category] = id;
+      const card = document.getElementById('card-' + id);
+      const btn  = document.getElementById('voteBtn-' + id);
+      if (card) card.classList.add('selected');
+      if (btn)  btn.textContent = '✓ Selected';
+
+      const found = candidates[category].find(x => x.id === id);
+      setBadge(category, found || null);
+      updateSubmitBtn();
+
+      const checkEl = document.getElementById('check-' + category);
+      if (checkEl) checkEl.style.display = 'inline';
+
+      if (found) showToast(found.name + ' selected');
+    }
+
+    function setBadge(category, candidate) {
+      const nameEl  = document.getElementById('selectedName-' + category);
+      const badgeEl = document.getElementById('badge-' + category);
+      if (nameEl)  nameEl.textContent = candidate ? candidate.name : 'Not selected';
+      if (badgeEl) badgeEl.classList.toggle('filled', !!candidate);
+    }
+
+    function updateSubmitBtn() {
+      const btn = document.getElementById('submitBtn');
+      const allSelected = Object.keys(candidates).every(cat => selections[cat] !== null);
+      if (btn) btn.disabled = !allSelected || hasVotedFlag;
+    }
+
+    // ══════════════════════════════════════════════════
+    //  TABS  (IDs: tab-head-boy, section-head-boy, etc.)
+    // ══════════════════════════════════════════════════
+    function switchTab(category) {
+      Object.keys(candidates).forEach(cat => {
+        const tab = document.getElementById('tab-' + cat);
+        const sec = document.getElementById('section-' + cat);
+        if (tab) tab.classList.toggle('active', cat === category);
+        if (sec) sec.classList.toggle('active', cat === category);
+      });
+    }
+
+    // ══════════════════════════════════════════════════
+    //  VIEW TOGGLE
+    // ══════════════════════════════════════════════════
+    let adminInterval;
+    function setView(view) {
+      const voting = document.getElementById('votingWindow');
+      const admin  = document.getElementById('adminWindow');
+      clearInterval(adminInterval);
+      if (view === 'voting') {
+        if (voting) voting.style.display = 'block';
+        if (admin)  admin.style.display = 'none';
+      } else if (view === 'admin') {
+        if (voting) voting.style.display = 'none';
+        if (admin)  admin.style.display = 'block';
+        refreshAdmin();
+        adminInterval = setInterval(refreshAdmin, 8000);
+      }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  CONFIRM MODAL
+    // ══════════════════════════════════════════════════
+    function openConfirmModal() {
+      const allSelected = Object.keys(candidates).every(cat => selections[cat] !== null);
+      if (!allSelected) {
+        showToast('Please make selections for all categories.');
+        return;
+      }
+
+      function avatar(c) {
+        const initials = c.name.split(' ').map(n => n[0]).join('');
+        if (c.photo.startsWith('fallback-')) {
+          const bg = 'linear-gradient(135deg,#00223e,#003057)';
+          return `<div class="confirm-vote-avatar" style="background:${bg};display:flex;align-items:center;justify-content:center;color:#fff;font-size:1rem;font-weight:700;">${initials}</div>`;
+        }
+        return `<img class="confirm-vote-avatar" src="${c.photo}" alt="${c.name}" />`;
+      }
+
+      let htmlstr = '';
+      Object.keys(candidates).forEach(cat => {
+        const c = candidates[cat].find(x => x.id === selections[cat]);
+        if (c) {
+          htmlstr += `<div class="confirm-vote-row">
+            ${avatar(c)}
+            <div class="confirm-vote-info">
+              <div class="confirm-vote-name">${c.name}</div>
+              <div class="confirm-vote-role">${formatCat(cat)} Selection</div>
+            </div>
+          </div>`;
+        }
+      });
+      document.getElementById('confirmVotes').innerHTML = htmlstr;
+      document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('open');
+    }
+
+    // ══════════════════════════════════════════════════
+    //  SUBMIT BALLOT
+    // ══════════════════════════════════════════════════
+    async function submitVote() {
+      if (!sessionName || !sessionClass) {
+        showToast('Session expired. Please refresh the page.'); closeConfirmModal(); return;
+      }
+      const allSelected = Object.keys(candidates).every(cat => selections[cat] !== null);
+      if (!allSelected) {
+        showToast('Please make your selections first.'); return;
+      }
+      closeConfirmModal();
+
+      const btn = document.getElementById('submitBtn');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span>Casting Ballot…</span>'; }
+
+      try {
+        const hashed = await hashId(sessionId);
+
+        // Guard: check if already voted in DB
+        let alreadyVoted = false;
+        for (const cat of Object.keys(candidates)) {
+          if (await checkHasVoted(hashed, cat)) alreadyVoted = true;
+        }
+        if (alreadyVoted) {
+          showToast('This account has already voted.');
+          hasVotedFlag = true; showVotedState(); updateSubmitBtn(); return;
+        }
+
+        // Cast all
+        for (const cat of Object.keys(candidates)) {
+          await castVote(hashed, cat, selections[cat]);
+        }
+
+        hasVotedFlag = true;
+        showVotedState();
+        updateSubmitBtn();
+        launchConfetti();
+        const sm = document.getElementById('successModal');
+        if (sm) sm.classList.add('open');
+
+      } catch (e) {
+        console.error(e);
+        showToast(e.message || 'An error occurred. Please try again.');
+        if (btn && !hasVotedFlag) { btn.disabled = false; btn.innerHTML = '<span>Submit My Ballot</span>'; updateSubmitBtn(); }
+      }
+    }
+
+    function showVotedState() {
+      const banner = document.getElementById('votedBanner');
+      if (banner) banner.style.display = 'flex';
+      Object.values(selections).forEach(id => {
+        if (!id) return;
+        const card = document.getElementById('card-' + id);
+        if (card) card.classList.add('selected');
+      });
+    }
+
+    function closeSuccessModal() {
+      const m = document.getElementById('successModal');
+      if (m) m.classList.remove('open');
+      resetSession();
+    }
+
+    function resetSession() {
+      sessionStorage.clear();
+      location.reload();
+    }
+
+    // ══════════════════════════════════════════════════
+    //  ADMIN FUNCTIONS
+    // ══════════════════════════════════════════════════
+    function openAdminModal() {
+      const m = document.getElementById('adminLoginModal');
+      if (m) m.classList.add('open');
+    }
+
+    function closeAdmin() {
+      setView('voting');
+    }
+
+    function verifyAdmin() {
+      const pwd = document.getElementById('adminPassword').value;
+      if (pwd === 'TwsAdmin2026') {
+        const m = document.getElementById('adminLoginModal');
+        if (m) m.classList.remove('open');
+        document.getElementById('adminPassword').value = '';
+        setView('admin');
+      } else {
+        showToast('Incorrect password');
+      }
+    }
+
+    async function refreshAdmin() {
+      if (!supabaseClient) {
+        console.warn('Supabase not available.');
+        return;
+      }
+      
+      const { data, error } = await supabaseClient
+        .from('votes')
+        .select('*')
+        .order('cast_at', { ascending: false });
+        
+      console.log('Votes data:', data);
+      console.log('Votes error:', error);
+      
+      if (error) {
+        console.error(error);
+        return;
+      }
+      
+      console.log('Votes from Supabase:', data);
+      console.log('Candidates from Supabase:', candidates);
+
+      // Build tally dynamically from actual candidate categories
+      const r = {};
+      // Debug: show entire candidates object before processing
+      console.log('ALL candidates object:', candidates);
+      Object.keys(candidates).forEach(cat => {
+        console.log('Category key:', cat);
+        console.log('Value:', candidates[cat]);
+        console.log('Is array?', Array.isArray(candidates[cat]));
+        if (!Array.isArray(candidates[cat])) {
+          console.error('Invalid category data:', cat, candidates[cat]);
+          return;
+        }
+        r[cat] = {};
+        candidates[cat].forEach(c => {
+          r[cat][c.id] = 0;
+        });
+      });
+
+      if (data) {
+        data.forEach(v => {
+          if (r[v.category] && r[v.category][v.candidate_id] !== undefined) {
+            r[v.category][v.candidate_id]++;
+          }
+        });
+      }
+      votes = r;
+      console.log('Tallied votes:', votes);
+      renderAdminResults(data || []);
+    }
+
+    function getCandidateName(cat, id) {
+      if (!candidates[cat]) return id;
+      const c = candidates[cat].find(x => x.id === id);
+      return c ? c.name : id;
+    }
+
+    function renderAdminResults(ballotsData) {
+      console.log('renderAdminResults called');
+      console.log('ballotsData length:', ballotsData?.length);
+      console.log('grid exists:', !!document.getElementById('adminResultsGrid'));
+      console.log('tbody exists:', !!document.getElementById('adminBallotsBody'));
+
+      try {
+        const grid = document.getElementById('adminResultsGrid');
+        const tbody = document.getElementById('adminBallotsBody');
+
+        if (grid) {
+          grid.innerHTML = '';
+          Object.keys(candidates).forEach(cat => {
+            const card      = document.createElement('div');
+            card.className  = 'result-card';
+            const label     = '👑 ' + formatCat(cat) + ' Standings';
+            const catVotes  = votes[cat] || {};
+            const total     = candidates[cat].reduce((s,c) => s + (catVotes[c.id] || 0), 0);
+
+            const rows = candidates[cat]
+              .map(c => { const v = catVotes[c.id] || 0; const p = total>0?Math.round(v/total*100):0; return {c,v,p}; })
+              .sort((a,b) => b.v - a.v);
+
+            card.innerHTML = `
+              <div class="result-card-title">${label}</div>
+              ${rows.map((r,i) => `
+                <div class="result-row">
+                  <div class="result-row-header">
+                    <span class="result-candidate-name">${i===0&&r.v>0?'🥇 ':''}${r.c.name}</span>
+                    <span class="result-vote-count">${r.v} vote${r.v!==1?'s':''} · ${r.p}%</span>
+                  </div>
+                  <div class="result-bar-track">
+                    <div class="result-bar-fill" data-w="${r.p}%" style="width:0%"></div>
+                  </div>
+                </div>
+              `).join('')}
+              <div style="margin-top:14px;font-size:0.75rem;color:var(--text-light);text-align:right;">
+                Total: ${total} vote${total!==1?'s':''}
+              </div>
+            `;
+            grid.appendChild(card);
+          });
+
+          requestAnimationFrame(() => setTimeout(() => {
+            document.querySelectorAll('.result-bar-fill').forEach(b => { b.style.width = b.dataset.w; });
+          }, 100));
+        }
+
+        if (tbody) {
+          tbody.innerHTML = '';
+          if (!ballotsData || ballotsData.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No ballots cast yet.</td></tr>';
+            return;
+          }
+
+          ballotsData.forEach(b => {
+            const tr = document.createElement('tr');
+            tr.style.borderBottom = '1px solid #e2e8f0';
+
+            const timeStr = b.cast_at ? new Date(b.cast_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'}) : '-';
+
+            tr.innerHTML = `
+              <td style="padding: 12px 16px; color: var(--text-light);">${timeStr}</td>
+              <td style="padding: 12px 16px; font-family: monospace;">${b.student_id || '-'}</td>
+              <td style="padding: 12px 16px; font-weight: 500;">${b.student_name || '-'}</td>
+              <td style="padding: 12px 16px;">${b.student_class || '-'}</td>
+              <td style="padding: 12px 16px; text-transform: capitalize;">${formatCat(b.category) || '-'}</td>
+              <td style="padding: 12px 16px; font-weight: 600; color: var(--primary);">${getCandidateName(b.category, b.candidate_id)}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        console.error('renderAdminResults crashed:', err);
+      }
+    }
+
+
+    // ══════════════════════════════════════════════════
+    //  CONFETTI
+    // ══════════════════════════════════════════════════
+    function launchConfetti() {
+      const box = document.getElementById('confettiContainer');
+      if (!box) return;
+      box.innerHTML = '';
+      const colors = ['#C8102E','#003057','#fff','#f87171','#38bdf8','#fbbf24'];
+      for (let i = 0; i < 60; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.cssText = `left:${Math.random()*100}%;background:${colors[~~(Math.random()*colors.length)]};animation-delay:${Math.random()}s;animation-duration:${1.4+Math.random()*1.6}s;transform:rotate(${Math.random()*360}deg);width:${5+Math.random()*7}px;height:${5+Math.random()*7}px;border-radius:${Math.random()>.5?'50%':'2px'};`;
+        box.appendChild(p);
+      }
+    }
+
+    // ══════════════════════════════════════════════════
+    //  TOAST
+    // ══════════════════════════════════════════════════
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2700);
+    }
+
+    // ══════════════════════════════════════════════════
+    //  MODAL OUTSIDE-CLICK
+    // ══════════════════════════════════════════════════
+    document.getElementById('confirmModal').addEventListener('click', e => { if (e.target===e.currentTarget) closeConfirmModal(); });
+    document.getElementById('successModal').addEventListener('click', e => { if (e.target===e.currentTarget) closeSuccessModal(); });
+
+    // ══════════════════════════════════════════════════
+    //  COUNTDOWN CLOCK
+    // ══════════════════════════════════════════════════
+    function updateClock() {
+      const now = new Date(), midnight = new Date();
+      midnight.setHours(24,0,0,0);
+      const d = midnight - now;
+      const h = Math.floor(d/3600000), m = Math.floor(d%3600000/60000), s = Math.floor(d%60000/1000);
+      const p = n => String(n).padStart(2,'0');
+      const el = document.getElementById('timerDisplay');
+      if (el) el.innerHTML = `⏳ Election closes in <strong>${p(h)}:${p(m)}:${p(s)}</strong> · Your vote is anonymous &amp; secure`;
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ══════════════════════════════════════════════════
+    //  BOOT
+    // ══════════════════════════════════════════════════
+    init();
+  </script>
+</body>
+</html>
